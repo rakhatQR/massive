@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Тест: Тізімдер</title>
+    <!-- Tailwind CSS (Стильдер үшін) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+        }
+        .option-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .option-card.selected {
+            background-color: #dbeafe;
+            border-color: #2563eb;
+            font-weight: 600;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 text-slate-800">
+
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden fade-in min-h-[500px] flex flex-col">
+        
+        <!-- Header -->
+        <header class="bg-slate-50 border-b border-slate-200 p-6 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-800">Python Test</h1>
+            <span id="timer" class="text-sm font-medium text-slate-500 hidden">00:00</span>
+        </header>
+
+        <!-- 1. Start Screen -->
+        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <div class="mb-6 bg-blue-100 p-4 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold mb-4">Python: Тізімдер (Lists)</h2>
+            <p class="text-slate-600 mb-8 max-w-md">
+                Бұл тестте тізімдерді құру, индекстеу, әдістері (append, remove, sort) және функциялары (len, max) бойынша 10 сұрақ қамтылған.
+            </p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition shadow-lg transform hover:-translate-y-1">
+                Тестті бастау
+            </button>
+        </div>
+
+        <!-- 2. Quiz Screen (Hidden by default) -->
+        <div id="quiz-screen" class="hidden flex-1 flex flex-col p-6">
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Number -->
+            <div class="mb-2 text-sm text-blue-600 font-semibold uppercase tracking-wide">
+                Сұрақ <span id="current-question-num">1</span> / <span id="total-questions">10</span>
+            </div>
+
+            <!-- Question Text -->
+            <h3 id="question-text" class="text-xl font-bold mb-6 text-gray-900 leading-relaxed">
+                Сұрақ жүктелуде...
+            </h3>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3 mb-6 flex-1">
+                <!-- Options will be inserted here by JS -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-auto pt-4 border-t border-slate-100">
+                <button id="prev-btn" onclick="prevQuestion()" class="flex items-center text-slate-500 hover:text-slate-800 font-medium px-4 py-2 rounded-lg hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    Артқа
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg shadow-md transition flex items-center">
+                    Келесі
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <button id="finish-btn" onclick="finishQuiz()" class="hidden bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-lg shadow-md transition flex items-center">
+                    Аяқтау
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Result Screen (Hidden by default) -->
+        <div id="result-screen" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center fade-in">
+            <div id="result-icon-container" class="mb-4 bg-green-100 p-4 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            
+            <h2 class="text-3xl font-bold mb-2">Тест аяқталды!</h2>
+            <p class="text-slate-500 mb-6">Сіздің нәтижеңіз:</p>
+            
+            <div class="text-5xl font-extrabold text-blue-600 mb-2">
+                <span id="score-text">0</span> / 10
+            </div>
+            <p id="feedback-text" class="text-lg font-medium text-slate-700 mb-8">Жарайсың!</p>
+
+            <div class="w-full bg-slate-50 rounded-xl p-4 mb-6 border border-slate-200 text-left max-h-60 overflow-y-auto" id="details-container">
+                <!-- Detailed results will go here -->
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-xl transition shadow-lg">
+                Қайта тапсыру
+            </button>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Деректер базасы (Сұрақтар: Тізімдер)
+        const questions = [
+            {
+                question: "Бос тізімді қалай құрамыз?",
+                options: ["a = ()", "a = {}", "a = []", "a = list"],
+                correct: 2 // a = []
+            },
+            {
+                question: "a = [10, 20, 30]. Бірінші элементтің индексі қандай?",
+                options: ["1", "0", "10", "-1"],
+                correct: 1 // 0
+            },
+            {
+                question: "Тізімнің соңына элемент қосу әдісі?",
+                options: ["add()", "insert()", "append()", "push()"],
+                correct: 2 // append()
+            },
+            {
+                question: "Тізімнің ұзындығын (элемент санын) анықтайтын функция?",
+                options: ["count()", "size()", "len()", "long()"],
+                correct: 2 // len()
+            },
+            {
+                question: "a = [1, 2, 3]. print(a[1]) нәтижесі?",
+                options: ["1", "2", "3", "Қате"],
+                correct: 1 // 2 (0-индекстеу бойынша екінші элемент)
+            },
+            {
+                question: "Тізімнің белгілі бір индексіне элемент қосу (қыстыру) әдісі?",
+                options: ["append()", "add()", "insert()", "put()"],
+                correct: 2 // insert()
+            },
+            {
+                question: "Тізімнен элементті мәні бойынша өшіру әдісі?",
+                options: ["del", "remove()", "pop()", "clear()"],
+                correct: 1 // remove()
+            },
+            {
+                question: "a = [5, 1, 8]. a.sort() командасы не істейді?",
+                options: ["Тізімді өшіреді", "Тізімді сұрыптайды (өсу ретімен)", "Тізімді кері аударады", "Кездейсоқ араластырады"],
+                correct: 1 // Сұрыптайды
+            },
+            {
+                question: "a = [10, 20, 30]. Ең соңғы элементті алу үшін қай индекс қолданылады?",
+                options: ["a[3]", "a[end]", "a[-1]", "a[0]"],
+                correct: 2 // a[-1]
+            },
+            {
+                question: "Тізімдегі ең үлкен санды табу функциясы?",
+                options: ["maximum()", "large()", "max()", "top()"],
+                correct: 2 // max()
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        // DOM элементтері
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQNum = document.getElementById('current-question-num');
+        const totalQuestions = document.getElementById('total-questions');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishBtn = document.getElementById('finish-btn');
+
+        // Тестті бастау
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            totalQuestions.textContent = questions.length;
+            
+            loadQuestion();
+        }
+
+        // Сұрақты жүктеу
+        function loadQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Интерфейсті жаңарту
+            currentQNum.textContent = currentQuestionIndex + 1;
+            questionText.textContent = currentQuestion.question;
+            
+            // Прогресс барды жаңарту
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Нұсқаларды тазалау және қайта құру
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = `option-card border rounded-xl p-4 bg-white flex items-center space-x-3`;
+                
+                // Егер бұрын таңдалған болса, белгілеу
+                if (userAnswers[currentQuestionIndex] === index) {
+                    div.classList.add('selected');
+                }
+
+                // Нұсқа әрпі (A, B, C, D)
+                const letter = String.fromCharCode(65 + index); // 65 = 'A'
+                
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 rounded-full border-2 border-slate-300 flex items-center justify-center font-bold text-slate-500 option-circle">
+                        ${letter}
+                    </div>
+                    <span class="text-lg text-slate-700">${option}</span>
+                `;
+                
+                // Басқан кездегі оқиға
+                div.onclick = () => selectOption(index, div);
+                
+                optionsContainer.appendChild(div);
+            });
+
+            // Батырмаларды басқару
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+            }
+        }
+
+        // Жауапты таңдау
+        function selectOption(index, element) {
+            // Бұрынғы таңдауды алып тастау
+            const cards = optionsContainer.children;
+            for (let card of cards) {
+                card.classList.remove('selected');
+                card.querySelector('.option-circle').classList.remove('border-blue-600', 'text-blue-600');
+            }
+            
+            // Жаңа таңдауды сақтау
+            userAnswers[currentQuestionIndex] = index;
+            
+            // Визуалды өзгерту
+            element.classList.add('selected');
+            const circle = element.querySelector('.option-circle');
+            circle.classList.add('border-blue-600', 'text-blue-600');
+        }
+
+        // Келесі сұрақ
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("Жалғастырмас бұрын жауапты таңдаңыз!");
+                return;
+            }
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        // Алдыңғы сұрақ
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // Тестті аяқтау және нәтижені көрсету
+        function finishQuiz() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("Тестті аяқтау үшін соңғы сұраққа жауап беріңіз!");
+                return;
+            }
+
+            // Ұпайды есептеу
+            let score = 0;
+            let detailsHTML = '';
+
+            questions.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                if (isCorrect) score++;
+                
+                // Қате жауаптарды тізімге қосу (анализ үшін)
+                const userAnsText = q.options[userAnswers[i]];
+                const correctAnsText = q.options[q.correct];
+                const statusColor = isCorrect ? 'text-green-600' : 'text-red-600';
+                const icon = isCorrect ? '✅' : '❌';
+                
+                detailsHTML += `
+                    <div class="mb-3 p-2 border-b border-slate-100 last:border-0">
+                        <p class="text-sm font-bold text-slate-800 mb-1">${i + 1}. ${q.question}</p>
+                        <p class="text-xs text-slate-500">Сіздің жауабыңыз: <span class="${statusColor} font-bold">${userAnsText} ${icon}</span></p>
+                        ${!isCorrect ? `<p class="text-xs text-slate-500">Дұрыс жауап: <span class="text-green-600 font-bold">${correctAnsText}</span></p>` : ''}
+                    </div>
+                `;
+            });
+
+            // Экранды ауыстыру
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            // Нәтижелерді жазу
+            document.getElementById('score-text').textContent = score;
+            document.getElementById('details-container').innerHTML = detailsHTML;
+            
+            // Кері байланыс мәтіні
+            const feedback = document.getElementById('feedback-text');
+            if (score === 10) {
+                feedback.textContent = "Керемет! Сіз Python тізімдерін өте жақсы меңгергенсіз! 🏆";
+                feedback.className = "text-lg font-bold text-green-600 mb-8";
+            } else if (score >= 7) {
+                feedback.textContent = "Жақсы нәтиже! Бірақ тізім әдістерін қайталау керек. 👍";
+                feedback.className = "text-lg font-bold text-blue-600 mb-8";
+            } else {
+                feedback.textContent = "Мұқият дайындалу қажет! Тізімдер тақырыбын қайталаңыз. 📚";
+                feedback.className = "text-lg font-bold text-orange-600 mb-8";
+            }
+        }
+
+        // Қайта бастау
+        function restartQuiz() {
+            startQuiz();
+        }
+
+    </script>
+</body>
+</html>
